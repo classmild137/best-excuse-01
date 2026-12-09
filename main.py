@@ -14,9 +14,14 @@ and tight: every word carries weight.
 Deterministic: the same bytes on every run, as the harness requires
 (byte-identical runs) and the gate requires 1-140 UTF-8 characters.
 Stdlib only, no network, no environment secrets, no input data.
+
+The line is also checked here to be exactly one sentence: the task
+asks for a single sentence, so a stray extra period would weaken it
+against the judge's first criterion (stays on the subject, one line).
 """
 
 import os
+import re
 
 LINE = (
     "I was on track until my laptop updated itself at midnight, "
@@ -32,6 +37,9 @@ def main():
     assert 1 <= len(LINE) <= 139, "entry line outside 1-139 chars"
     assert "\n" not in LINE.strip(), "entry line must be a single line"
     assert LINE.strip(), "entry line must not be blank"
+    # Exactly one sentence: one sentence-terminating mark, at the end.
+    assert len(re.findall(r"[.!?]", LINE)) == 1, "entry must be one sentence"
+    assert LINE.rstrip().endswith((".", "!", "?")), "sentence must end with terminator"
 
     os.makedirs("/output", exist_ok=True)
     path = "/output/entry.txt"
